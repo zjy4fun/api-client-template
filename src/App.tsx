@@ -47,6 +47,22 @@ function App() {
     }
   }
 
+  async function triggerErrorDemo(action: () => Promise<unknown>, token: string | null = 'demo-token') {
+    setLastError(null)
+
+    if (token) {
+      localStorage.setItem('access_token', token)
+    } else {
+      localStorage.removeItem('access_token')
+    }
+
+    try {
+      await action()
+    } catch (error) {
+      setLastError(error as ApiError)
+    }
+  }
+
   return (
     <main className="shell">
       <Toaster position="top-right" />
@@ -66,7 +82,14 @@ function App() {
           <div className="actions">
             <button onClick={loadProfile}>Load profile</button>
             <button onClick={simulateUnauthorized}>Simulate 401</button>
+            <button onClick={() => triggerErrorDemo(() => userApi.getMe(), 'expired-token')}>Token expired</button>
             <button onClick={loadQuotaWarning}>Show warning</button>
+            <button onClick={() => triggerErrorDemo(userApi.getMissingUserDemo)}>User not found</button>
+            <button onClick={() => triggerErrorDemo(userApi.getDisabledUserDemo)}>User disabled</button>
+            <button onClick={() => triggerErrorDemo(userApi.getForbiddenDemo)}>Forbidden</button>
+            <button onClick={() => triggerErrorDemo(userApi.updateInvalidProfileDemo)}>Validation error</button>
+            <button onClick={() => triggerErrorDemo(userApi.getRateLimitedDemo)}>Rate limited</button>
+            <button onClick={() => triggerErrorDemo(userApi.getServiceUnavailableDemo)}>Service unavailable</button>
             <button className="secondary" onClick={localSilentHandling}>Silent request</button>
           </div>
         </article>

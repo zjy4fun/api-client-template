@@ -44,4 +44,36 @@ describe('API server template', () => {
       },
     })
   })
+
+  it.each([
+    ['/api/user/not-found-demo', 404, ErrorCodes.USER_NOT_FOUND],
+    ['/api/user/disabled-demo', 403, ErrorCodes.USER_DISABLED],
+    ['/api/user/forbidden-demo', 403, ErrorCodes.FORBIDDEN],
+    ['/api/user/rate-limited-demo', 429, ErrorCodes.RATE_LIMITED],
+    ['/api/user/service-unavailable-demo', 503, ErrorCodes.SERVICE_UNAVAILABLE],
+  ])('returns %s as a normalized business error', async (path, status, code) => {
+    const response = await request(app).get(path).expect(status)
+
+    expect(response.body).toMatchObject({
+      success: false,
+      code,
+      severity: 'error',
+    })
+    expect(response.body.requestId).toEqual(expect.any(String))
+  })
+
+  it('returns validation errors with field details', async () => {
+    const response = await request(app)
+      .patch('/api/user/me')
+      .set('Authorization', 'Bearer demo-token')
+      .send({ email: 'not-an-email' })
+      .expect(422)
+
+    expect(response.body).toMatchObject({
+      success: false,
+      code: ErrorCodes.VALIDATION_ERROR,
+      severity: 'error',
+    })
+    expect(response.body.details.fieldErrors.email).toEqual(expect.any(Array))
+  })
 })
