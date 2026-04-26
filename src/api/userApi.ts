@@ -41,4 +41,32 @@ export const userApi = {
       silent: true,
     })
   },
+
+  getMissingUserDemo() {
+    return request<never>({ url: '/user/not-found-demo', method: 'GET' })
+  },
+
+  getDisabledUserDemo() {
+    return request<never>({ url: '/user/disabled-demo', method: 'GET' })
+  },
+
+  getForbiddenDemo() {
+    return request<never>({ url: '/user/forbidden-demo', method: 'GET' })
+  },
+
+  updateInvalidProfileDemo() {
+    return request<User>({
+      url: '/user/me',
+      method: 'PATCH',
+      data: { email: 'not-an-email' },
+    })
+  },
+
+  getRateLimitedDemo() {
+    return request<never>({ url: '/user/rate-limited-demo', method: 'GET' })
+  },
+
+  getServiceUnavailableDemo() {
+    return request<never>({ url: '/user/service-unavailable-demo', method: 'GET' })
+  },
 }

@@ -89,12 +89,57 @@ userRouter.get('/quota', (_req, res) => {
   })
 })
 
+userRouter.get('/not-found-demo', (_req, _res, next) => {
+  next(
+    new AppError({
+      code: ErrorCodes.USER_NOT_FOUND,
+      message: 'User not found',
+      status: 404,
+      details: { userId: 'missing-demo-user' },
+    }),
+  )
+})
+
 userRouter.get('/disabled-demo', (_req, _res, next) => {
   next(
     new AppError({
       code: ErrorCodes.USER_DISABLED,
       message: 'User has been disabled',
       status: 403,
+      details: { reason: 'compliance_hold' },
+    }),
+  )
+})
+
+userRouter.get('/forbidden-demo', (_req, _res, next) => {
+  next(
+    new AppError({
+      code: ErrorCodes.FORBIDDEN,
+      message: 'Admin permission is required',
+      status: 403,
+      details: { requiredRole: 'admin' },
+    }),
+  )
+})
+
+userRouter.get('/rate-limited-demo', (_req, _res, next) => {
+  next(
+    new AppError({
+      code: ErrorCodes.RATE_LIMITED,
+      message: 'Too many requests. Please slow down.',
+      status: 429,
+      details: { retryAfterSeconds: 30 },
+    }),
+  )
+})
+
+userRouter.get('/service-unavailable-demo', (_req, _res, next) => {
+  next(
+    new AppError({
+      code: ErrorCodes.SERVICE_UNAVAILABLE,
+      message: 'Upstream service is temporarily unavailable',
+      status: 503,
+      details: { upstream: 'billing-service' },
     }),
   )
 })
